@@ -90,12 +90,10 @@ i{font-style:normal}
 
 /* hero */
 .hero{position:relative;min-height:100vh;overflow:hidden;background:var(--ink);display:flex;align-items:flex-end}
-.hero-photo{position:absolute;top:0;right:0;bottom:0;width:62%;z-index:0}
-.hero-photo img{width:100%;height:100%;object-fit:cover;object-position:50% 12%;
+.hero-photo{position:absolute;top:0;right:0;bottom:0;width:54%;z-index:0}
+.hero-photo img{width:100%;height:100%;object-fit:cover;object-position:50% 8%;
   -webkit-mask-image:linear-gradient(to right,transparent 0,#000 38%),linear-gradient(to top,transparent 0,#000 18%);
-  -webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent 0,#000 38%),linear-gradient(to top,transparent 0,#000 18%);mask-composite:intersect;
-  animation:pan 14s ease-in-out infinite alternate}
-@keyframes pan{from{transform:scale(1)}to{transform:scale(1.05)}}
+  -webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent 0,#000 38%),linear-gradient(to top,transparent 0,#000 18%);mask-composite:intersect}
 .hero-glow{position:absolute;inset:0;z-index:1;background:radial-gradient(circle at 20% 90%,rgba(255,42,42,.4),transparent 55%),linear-gradient(to right,rgba(0,0,0,.55),transparent 60%);pointer-events:none}
 .hero-in{position:relative;z-index:2;width:100%;max-width:1280px;margin:0 auto;padding:130px clamp(20px,4vw,48px) clamp(56px,9vh,110px)}
 .hero-copy{max-width:640px}
