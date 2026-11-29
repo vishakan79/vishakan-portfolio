@@ -4,7 +4,7 @@ import PHOTO from './assets/photo.jpg';
 import RESUME from './assets/Vishakan_S_Resume.pdf';
 import {
   LINKS, NAV, ROTATING, ABOUT, COMPETENCIES, STATS, SKILLS, PROJECTS,
-  EXPERIENCE, EDUCATION, CERTS, ACHIEVEMENTS, WHAT, BRAND,
+  EXPERIENCE, EDUCATION, CERTS, ACHIEVEMENTS, WHAT, BRAND, SOFT,
 } from './data.js';
 
 /* Optional real screenshots: drop src/assets/projects/<slug>.png (or jpg/webp) */
@@ -13,6 +13,17 @@ const shotFor = (slug) => {
   const key = Object.keys(SHOTS).find((k) => k.split('/').pop().replace(/\.[^.]+$/, '') === slug);
   return key ? SHOTS[key] : null;
 };
+
+/* Optional profile video: drop src/assets/hero/hero.mp4 (or .webm) and it plays in the hero */
+const VIDS = import.meta.glob('./assets/hero/hero.{mp4,webm}', { eager: true, import: 'default' });
+const HERO_VIDEO = Object.values(VIDS)[0] || null;
+
+const EMAILJS = {
+  serviceId: import.meta.env.VITE_EMAILJS_SERVICE_ID,
+  templateId: import.meta.env.VITE_EMAILJS_TEMPLATE_ID,
+  publicKey: import.meta.env.VITE_EMAILJS_PUBLIC_KEY,
+};
+const EMAILJS_READY = Boolean(EMAILJS.serviceId && EMAILJS.templateId && EMAILJS.publicKey);
 
 const reduced = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -80,6 +91,47 @@ function Count({ value }) {
     return () => { io.disconnect(); cancelAnimationFrame(raf); };
   }, []);
   return <span ref={ref}>{m ? `${n}${m[2]}` : value}</span>;
+}
+
+/* Soft glowing cursor trail (desktop, pointer devices only) */
+function CursorFx() {
+  const ref = useRef(null);
+  useEffect(() => {
+    if (reduced() || !matchMedia('(hover: hover) and (pointer: fine)').matches) return undefined;
+    const c = ref.current;
+    const ctx = c.getContext('2d');
+    let w = 0, h = 0, raf, last = 0;
+    const dots = [];
+    const size = () => { w = c.width = innerWidth; h = c.height = innerHeight; };
+    size();
+    const move = (e) => {
+      const now = performance.now();
+      if (now - last < 14) return;
+      last = now;
+      dots.push({ x: e.clientX, y: e.clientY, r: 14 + Math.random() * 16, a: 0.5, hue: Math.random() < 0.35 ? 0 : 255 });
+      if (dots.length > 60) dots.shift();
+    };
+    const draw = () => {
+      ctx.clearRect(0, 0, w, h);
+      for (let i = dots.length - 1; i >= 0; i--) {
+        const d = dots[i];
+        d.a -= 0.014; d.r += 0.5;
+        if (d.a <= 0) { dots.splice(i, 1); continue; }
+        const g = ctx.createRadialGradient(d.x, d.y, 0, d.x, d.y, d.r);
+        const col = d.hue ? '255,255,255' : '255,42,42';
+        g.addColorStop(0, `rgba(${col},${d.a * 0.55})`);
+        g.addColorStop(1, `rgba(${col},0)`);
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, 6.283); ctx.fill();
+      }
+      raf = requestAnimationFrame(draw);
+    };
+    addEventListener('mousemove', move, { passive: true });
+    addEventListener('resize', size);
+    raf = requestAnimationFrame(draw);
+    return () => { removeEventListener('mousemove', move); removeEventListener('resize', size); cancelAnimationFrame(raf); };
+  }, []);
+  return <canvas ref={ref} className="cursorfx" aria-hidden="true" />;
 }
 
 /* Red splash that fills the brand name, then slides up */
@@ -223,6 +275,17 @@ export default function App() {
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({ name: '', email: '', message: '' });
   const typed = useTyper(ROTATING);
+  const vid = useRef(null);
+  const [playing, setPlaying] = useState(false);
+  const [status, setStatus] = useState('idle');
+
+  const toggleReel = () => {
+    const v = vid.current;
+    if (!v) return;
+    if (playing) { v.pause(); setPlaying(false); return; }
+    v.muted = false;
+    v.play().then(() => setPlaying(true)).catch(() => { v.muted = true; v.play().then(() => setPlaying(true)).catch(() => {}); });
+  };
 
   useEffect(() => {
     const on = () => setScrolled(window.scrollY > 50);
@@ -253,11 +316,28 @@ export default function App() {
     return () => io.disconnect();
   }, []);
 
-  const send = (e) => {
+  const send = async (e) => {
     e.preventDefault();
-    const subject = encodeURIComponent(`Portfolio message from ${form.name || 'a visitor'}`);
-    const body = encodeURIComponent(`${form.message}\n\nFrom: ${form.name} (${form.email})`);
-    window.location.href = `mailto:${LINKS.email}?subject=${subject}&body=${body}`;
+    if (!EMAILJS_READY) {
+      const subject = encodeURIComponent(`Portfolio message from ${form.name || 'a visitor'}`);
+      const body = encodeURIComponent(`${form.message}\n\nFrom: ${form.name} (${form.email})`);
+      window.location.href = `mailto:${LINKS.email}?subject=${subject}&body=${body}`;
+      return;
+    }
+    setStatus('sending');
+    try {
+      const emailjs = await import('@emailjs/browser');
+      await emailjs.send(
+        EMAILJS.serviceId,
+        EMAILJS.templateId,
+        { from_name: form.name, from_email: form.email, reply_to: form.email, message: form.message, to_email: LINKS.email },
+        { publicKey: EMAILJS.publicKey },
+      );
+      setStatus('ok');
+      setForm({ name: '', email: '', message: '' });
+    } catch (err) {
+      setStatus('err');
+    }
   };
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
   const hire = `mailto:${LINKS.email}?subject=${encodeURIComponent('Hiring inquiry from your portfolio')}`;
@@ -265,6 +345,7 @@ export default function App() {
   return (
     <>
       <Preloader />
+      <CursorFx />
 
       <nav className={`nav ${open ? 'open' : scrolled ? 'scrolled' : ''}`}>
         <div className="nav-in">
@@ -296,7 +377,15 @@ export default function App() {
       <main>
         {/* HERO */}
         <section id="home" className="hero">
-          <div className="hero-photo"><img src={PHOTO} alt="Vishakan S" /></div>
+          <div className="hero-photo">
+            {HERO_VIDEO ? (
+              <video ref={vid} playsInline preload="metadata" poster={PHOTO} onEnded={() => setPlaying(false)}>
+                <source src={HERO_VIDEO} />
+              </video>
+            ) : (
+              <img src={PHOTO} alt="Vishakan S" />
+            )}
+          </div>
           <div className="hero-glow" />
           <div className="hero-in">
             <div className="hero-copy">
@@ -318,6 +407,18 @@ export default function App() {
               </div>
             </div>
           </div>
+          {HERO_VIDEO && (
+            <div className="reel">
+              <button type="button" onClick={toggleReel} aria-label={playing ? 'Pause reel' : 'Play reel'}>
+                {playing ? (
+                  <svg viewBox="0 0 24 24" className="ico"><path d="M6 5h4v14H6zM14 5h4v14h-4z" /></svg>
+                ) : (
+                  <svg viewBox="0 0 24 24" className="ico"><path d="M8 5v14l11-7z" /></svg>
+                )}
+              </button>
+              <span>{playing ? 'Pause' : 'Play Reel'}</span>
+            </div>
+          )}
           <div className="scroll-ind" aria-hidden="true"><Icon name="arrow" stroke /></div>
         </section>
 
@@ -350,9 +451,19 @@ export default function App() {
           <Head badge="Technical Stack" title="My Skillset" sub="Technologies, frameworks and tools I use to build and ship reliable systems." />
           <div className="skills">
             {SKILLS.map((s, i) => (
-              <div key={s.title} className={`sk rv c-${s.color}`} style={{ transitionDelay: `${(i % 3) * 80}ms` }}>
+              <div key={s.title} className={`sk rv rv-z c-${s.color}`} style={{ transitionDelay: `${(i % 3) * 80}ms` }}>
                 <h3>{s.title}</h3>
                 <div className="chips">{s.items.map((it) => <span key={it}>{it}</span>)}</div>
+              </div>
+            ))}
+          </div>
+          <Head badge="Soft Skills" title="How I work" sub="The habits that help me ship with a team." />
+          <div className="softs">
+            {SOFT.map(([ic, name, d], i) => (
+              <div key={name} className="soft rv rv-z" style={{ transitionDelay: `${(i % 4) * 90}ms` }}>
+                <span className="soft-ic" aria-hidden="true">{ic}</span>
+                <h4>{name}</h4>
+                <p>{d}</p>
               </div>
             ))}
           </div>
@@ -367,7 +478,7 @@ export default function App() {
             {PROJECTS.map((p, i) => {
               const shot = shotFor(p.slug);
               return (
-                <article key={p.slug} className={`proj rv ${i === 0 ? 'flag' : ''}`}>
+                <article key={p.slug} className={`proj rv ${i % 2 ? 'rv-r' : 'rv-l'} ${i === 0 ? 'flag' : ''}`}>
                   <div className="proj-in">
                     {shot && <img className="shot" src={shot} alt={`${p.title} screenshot`} loading="lazy" />}
                     <div className="proj-top">
@@ -401,7 +512,7 @@ export default function App() {
           <Head badge="Experience" title="Where I have worked" light />
           <div className="exps">
             {EXPERIENCE.map((x) => (
-              <div key={x.org} className="ex rv">
+              <div key={x.org} className="ex rv rv-z">
                 <div className="ex-top"><span className="mono">{x.when}</span><span className="tagpill">Internship</span></div>
                 <h3>{x.role}</h3>
                 <p className="org">{x.org}</p>
@@ -417,7 +528,7 @@ export default function App() {
           <Head badge="Education" title="Academic background" light />
           <div className="edus">
             {EDUCATION.map((e) => (
-              <div key={e.title} className="edu rv">
+              <div key={e.title} className="edu rv rv-l">
                 <div className="edu-top"><h3>{e.title}</h3><span className="mono">{e.when}</span></div>
                 <p className="school">{e.school}</p>
                 <p className="place">{e.place}</p>
@@ -452,7 +563,7 @@ export default function App() {
           <div className="glow g1" /><div className="glow g2" />
           <Head badge="Contact" title="Let's work together" sub="Open to Full Stack Engineer, AI Engineer and AWS DevOps roles. Send a message and I will reply soon." />
           <div className="contact">
-            <div className="cbox rv">
+            <div className="cbox rv rv-l">
               <ul>
                 <li><span className="ci"><Icon name="mail" /></span><a href={`mailto:${LINKS.email}`}>{LINKS.email}</a></li>
                 <li><span className="ci"><Icon name="phone" /></span><a href={LINKS.phoneHref}>{LINKS.phone}</a></li>
@@ -462,13 +573,15 @@ export default function App() {
                 <li><span className="ci"><Icon name="leetcode" /></span><a href={LINKS.leetcode} target="_blank" rel="noopener noreferrer">LeetCode</a></li>
               </ul>
             </div>
-            <form className="cbox form rv" onSubmit={send}>
+            <form className="cbox form rv rv-r" onSubmit={send}>
               <div className="two">
                 <label>Name<input required value={form.name} onChange={set('name')} placeholder="Your name" /></label>
                 <label>Email<input required type="email" value={form.email} onChange={set('email')} placeholder="you@example.com" /></label>
               </div>
               <label>Message<textarea required rows="5" value={form.message} onChange={set('message')} placeholder="Tell me about the opportunity..." /></label>
-              <button type="submit" className="b solid full">Send Message</button>
+              <button type="submit" className="b solid full" disabled={status === 'sending'}>{status === 'sending' ? 'Sending...' : 'Send Message'}</button>
+              {status === 'ok' && <p className="fmsg ok" role="status">Thanks! Your message was sent. I will reply soon.</p>}
+              {status === 'err' && <p className="fmsg bad" role="alert">Could not send right now. Please email me directly at {LINKS.email}.</p>}
             </form>
           </div>
         </section>

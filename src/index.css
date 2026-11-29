@@ -68,6 +68,9 @@ i{font-style:normal}
 /* reveal */
 .rv{opacity:0;transform:translateY(28px);transition:opacity .8s ease,transform .8s ease}
 .rv.in{opacity:1;transform:none}
+.rv-l{transform:translateX(-50px)}.rv-r{transform:translateX(50px)}.rv-z{transform:scale(.92) translateY(16px)}
+.rv-l.in,.rv-r.in,.rv-z.in{transform:none}
+.cursorfx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:99998;mix-blend-mode:screen}
 
 /* sections */
 .sec{position:relative;padding:110px clamp(20px,5vw,56px) 120px;overflow:hidden}
@@ -91,7 +94,7 @@ i{font-style:normal}
 /* hero */
 .hero{position:relative;min-height:100vh;overflow:hidden;background:var(--ink);display:flex;align-items:flex-end}
 .hero-photo{position:absolute;top:0;right:0;bottom:0;width:54%;z-index:0}
-.hero-photo img{width:100%;height:100%;object-fit:cover;object-position:50% 8%;
+.hero-photo img,.hero-photo video{width:100%;height:100%;object-fit:cover;object-position:50% 8%;
   -webkit-mask-image:linear-gradient(to right,transparent 0,#000 38%),linear-gradient(to top,transparent 0,#000 18%);
   -webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent 0,#000 38%),linear-gradient(to top,transparent 0,#000 18%);mask-composite:intersect}
 .hero-glow{position:absolute;inset:0;z-index:1;background:radial-gradient(circle at 20% 90%,rgba(255,42,42,.4),transparent 55%),linear-gradient(to right,rgba(0,0,0,.55),transparent 60%);pointer-events:none}
@@ -306,3 +309,29 @@ i{font-style:normal}
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
   .rv{opacity:1;transform:none}
 }
+
+/* profile video control */
+.reel{position:absolute;right:clamp(20px,5vw,64px);bottom:clamp(40px,8vh,90px);z-index:4;display:flex;flex-direction:column;align-items:center;gap:8px}
+.reel button{width:72px;height:72px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.3);backdrop-filter:blur(10px);color:#fff;display:grid;place-items:center;cursor:pointer;transition:.3s}
+.reel button .ico{width:28px;height:28px}
+.reel button:hover{transform:scale(1.1);background:var(--red);box-shadow:0 0 28px rgba(255,42,42,.8)}
+.reel span{font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
+@media(max-width:900px){.reel{right:20px;bottom:auto;top:calc(62% - 64px)}.reel button{width:52px;height:52px}.reel button .ico{width:22px;height:22px}}
+
+/* soft skills */
+.softs{position:relative;z-index:2;max-width:1200px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.soft{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:22px;padding:26px 20px;text-align:center;transition:transform .3s,border-color .3s,box-shadow .3s,opacity .8s}
+.soft:hover{transform:translateY(-5px) scale(1.02);border-color:rgba(255,42,42,.45);box-shadow:0 12px 30px rgba(255,42,42,.15)}
+.soft-ic{display:grid;place-items:center;width:56px;height:56px;margin:0 auto 14px;border-radius:16px;background:rgba(255,255,255,.06);font-size:26px;transition:.3s}
+.soft:hover .soft-ic{background:rgba(255,42,42,.2);transform:scale(1.1) rotate(-6deg)}
+.soft h4{font-size:15px;font-weight:900;text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px}
+.soft p{font-size:13px;line-height:1.6;color:rgba(255,255,255,.58)}
+.skills+.head{margin-top:100px}
+@media(max-width:1100px){.softs{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:640px){.softs{grid-template-columns:1fr}}
+
+/* form status */
+.fmsg{font-size:13.5px;line-height:1.5;padding:10px 14px;border-radius:12px}
+.fmsg.ok{background:rgba(52,211,153,.12);color:#6ee7b7}
+.fmsg.bad{background:rgba(255,42,42,.12);color:#ff9a9a}
+.b:disabled{opacity:.6;cursor:wait;transform:none}

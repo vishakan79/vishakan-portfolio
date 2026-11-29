@@ -163,3 +163,14 @@ export const WHAT = [
 ];
 
 export const BRAND = 'Vishakan';
+
+export const SOFT = [
+  ['🧩', 'Problem Solving', 'Breaks big problems into small testable steps and debugs end to end.'],
+  ['🤝', 'Team Collaboration', 'Works through pull requests and code reviews with remote teams.'],
+  ['💬', 'Clear Communication', 'Explains technical choices in plain words to teammates and users.'],
+  ['⚡', 'Quick Learner', 'Picks up new tools fast, from LLM APIs to AWS services.'],
+  ['🎯', 'Ownership', 'Takes a feature from idea to a deployed, working product.'],
+  ['🔁', 'Adaptability', 'Moved from electronics into software and keeps growing across the stack.'],
+  ['🛡️', 'Security Mindset', 'Builds with JWT, role-based access and verified webhooks by default.'],
+  ['⏱️', 'Time Management', 'Balances internships, projects and DSA practice on a steady routine.'],
+];
