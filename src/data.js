@@ -154,3 +154,12 @@ export const ACHIEVEMENTS = [
   ['Participant, Wonders of AI Hackathon', 'Kalasalingam University, Aug 2024. Built AI-based solutions in a 24-hour team hackathon.'],
   ['250+ DSA problems solved', 'Practised data structures and algorithms regularly on LeetCode.'],
 ];
+
+export const WHAT = [
+  ['01', 'Full Stack Engineering', 'Spring Boot APIs with JWT security and React frontends, built as clean Controller-Service-Repository layers over PostgreSQL and MySQL.'],
+  ['02', 'AI Engineering', 'LLM features with Groq and Gemini behind a server-side proxy: request triage, technician assignment, assistants and email generation.'],
+  ['03', 'Cloud and DevOps', 'CI/CD with GitHub Actions, deployments on AWS EC2 with S3, VPC, IAM and RDS, plus Vercel and Render. ServicePro API cold start fell from about 190 s to 18 s.'],
+  ['04', 'Problem Solving', '250+ data structures and algorithms problems solved, with LLD, networking and DBMS fundamentals from Take U Forward.'],
+];
+
+export const BRAND = 'Vishakan';
