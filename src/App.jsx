@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useScroll, useSpring, useMotionValueEvent } from 'framer-motion';
-import PHOTO from './assets/photo.jpg';
+import CUT from './assets/photo-cutout.webp';
+import RED_PHOTO from './assets/photo-red.jpg';
 import RESUME from './assets/Vishakan_S_Resume.pdf';
 import {
   LINKS, NAV, ROTATING, ABOUT, COMPETENCIES, STATS, SKILLS, PROJECTS,
@@ -24,6 +25,8 @@ const EMAILJS = {
   publicKey: import.meta.env.VITE_EMAILJS_PUBLIC_KEY,
 };
 const EMAILJS_READY = Boolean(EMAILJS.serviceId && EMAILJS.templateId && EMAILJS.publicKey);
+
+const NAV_MAIN = NAV.filter(([id]) => id !== 'certificates');
 
 const reduced = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -108,18 +111,18 @@ function CursorFx() {
       const now = performance.now();
       if (now - last < 14) return;
       last = now;
-      dots.push({ x: e.clientX, y: e.clientY, r: 14 + Math.random() * 16, a: 0.5, hue: Math.random() < 0.35 ? 0 : 255 });
+      dots.push({ x: e.clientX, y: e.clientY, r: 22 + Math.random() * 22, a: 0.7, hue: Math.random() < 0.15 ? 0 : 255 });
       if (dots.length > 60) dots.shift();
     };
     const draw = () => {
       ctx.clearRect(0, 0, w, h);
       for (let i = dots.length - 1; i >= 0; i--) {
         const d = dots[i];
-        d.a -= 0.014; d.r += 0.5;
+        d.a -= 0.011; d.r += 0.8;
         if (d.a <= 0) { dots.splice(i, 1); continue; }
         const g = ctx.createRadialGradient(d.x, d.y, 0, d.x, d.y, d.r);
         const col = d.hue ? '255,255,255' : '255,42,42';
-        g.addColorStop(0, `rgba(${col},${d.a * 0.55})`);
+        g.addColorStop(0, `rgba(${col},${d.a * 0.6})`);
         g.addColorStop(1, `rgba(${col},0)`);
         ctx.fillStyle = g;
         ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, 6.283); ctx.fill();
@@ -177,11 +180,11 @@ function Head({ badge, title, sub, light }) {
   );
 }
 
-function Torn({ fill }) {
+function Wave({ fill }) {
   return (
-    <div className="torn" aria-hidden="true">
+    <div className="wave" aria-hidden="true">
       <svg viewBox="0 0 1200 120" preserveAspectRatio="none">
-        <path fill={fill} d="M0 0h1200v40l-30 22-40-16-45 30-50-24-40 28-55-30-45 26-60-28-50 30-45-22-55 26-50-28-45 24-60-28-45 30-50-24-55 26-45-20-60 24-45-26-50 28-55-24-40 22-60-26-45 28-50-22-30 14z" />
+        <path fill={fill} d="M0 0H1200V52C1020 118 860 6 640 44C430 82 250 118 0 46Z" />
       </svg>
     </div>
   );
@@ -212,6 +215,7 @@ function WhatIDo() {
   const path = 'M 750,70 C 750,250 250,250 250,480 C 250,650 750,620 720,780 C 690,920 280,900 280,1060';
   return (
     <section className="sec white grid" ref={ref} id="services">
+      <Wave fill="#0a0a0a" />
       <div className="what">
         <div className="what-head rv">
           <span className="pill red">What I do</span>
@@ -249,7 +253,7 @@ function IdBadge() {
         <div className="badge-in" style={{ transform: flip ? 'rotateY(180deg)' : 'rotateY(0)' }}>
           <div className="face front">
             <span className="slot" />
-            <img src={PHOTO} alt="Vishakan S" />
+            <img src={RED_PHOTO} alt="Vishakan S" />
           </div>
           <div className="face back">
             <span className="bar" />
@@ -351,7 +355,7 @@ export default function App() {
         <div className="nav-in">
           <a href="#home" className="brand" onClick={() => setOpen(false)}>{BRAND}<i>.</i></a>
           <div className="links">
-            {NAV.map(([id, label]) => (
+            {NAV_MAIN.map(([id, label]) => (
               <a key={id} href={`#${id}`} className={active === id ? 'act' : ''}>{label}</a>
             ))}
           </div>
@@ -361,7 +365,7 @@ export default function App() {
           </button>
         </div>
         <div className={`drop ${open ? 'show' : ''}`}>
-          {NAV.map(([id, label]) => (
+          {NAV_MAIN.map(([id, label]) => (
             <a key={id} href={`#${id}`} onClick={() => setOpen(false)}>{label}</a>
           ))}
           <a href={hire} onClick={() => setOpen(false)}>Hire Me</a>
@@ -379,24 +383,23 @@ export default function App() {
         <section id="home" className="hero">
           <div className="hero-photo">
             {HERO_VIDEO ? (
-              <video ref={vid} playsInline preload="metadata" poster={PHOTO} onEnded={() => setPlaying(false)}>
+              <video ref={vid} playsInline preload="metadata" poster={CUT} onEnded={() => setPlaying(false)}>
                 <source src={HERO_VIDEO} />
               </video>
             ) : (
-              <img src={PHOTO} alt="Vishakan S" />
+              <img src={CUT} alt="Vishakan S" />
             )}
           </div>
-          <div className="hero-glow" />
+          <span className="star hs1" aria-hidden="true">✦</span>
           <div className="hero-in">
             <div className="hero-copy">
               <span className="status"><i /> Open to Full Stack, AI and AWS DevOps roles</span>
-              <h1>Hi, <br /><b>I'm Vishakan S</b></h1>
-              <h2>Full Stack Engineer and AI Engineer</h2>
+              <h1>Hi, I'm Vishakan S<br /><b>Full Stack and AI Engineer</b></h1>
               <p>I build Spring Boot and React applications, add LLM features, and ship them with CI/CD pipelines on AWS.</p>
               <p className="typed">&gt; I build {typed}<span className="caret" /></p>
               <div className="cta">
-                <a href="#projects" className="b white">Explore My Work</a>
-                <a href="#contact" className="b ghost">Get In Touch</a>
+                <a href="#projects" className="b white">View My Work</a>
+                <a href="#contact" className="b ghost">Contact Me</a>
                 <a href={RESUME} download="Vishakan_S_Resume.pdf" className="b line"><Icon name="download" stroke /> Download Resume</a>
               </div>
               <div className="soc">
@@ -408,16 +411,16 @@ export default function App() {
             </div>
           </div>
           {HERO_VIDEO && (
-            <div className="reel">
-              <button type="button" onClick={toggleReel} aria-label={playing ? 'Pause reel' : 'Play reel'}>
-                {playing ? (
-                  <svg viewBox="0 0 24 24" className="ico"><path d="M6 5h4v14H6zM14 5h4v14h-4z" /></svg>
-                ) : (
-                  <svg viewBox="0 0 24 24" className="ico"><path d="M8 5v14l11-7z" /></svg>
-                )}
-              </button>
-              <span>{playing ? 'Pause' : 'Play Reel'}</span>
-            </div>
+          <div className="reel">
+            <button type="button" onClick={toggleReel} aria-label={playing ? 'Pause reel' : 'Play reel'}>
+              {playing ? (
+                <svg viewBox="0 0 24 24" className="ico"><path d="M6 5h4v14H6zM14 5h4v14h-4z" /></svg>
+              ) : (
+                <svg viewBox="0 0 24 24" className="ico"><path d="M8 5v14l11-7z" /></svg>
+              )}
+            </button>
+            <span>{playing ? 'Pause' : 'Play Reel'}</span>
+          </div>
           )}
           <div className="scroll-ind" aria-hidden="true"><Icon name="arrow" stroke /></div>
         </section>
@@ -447,6 +450,7 @@ export default function App() {
 
         {/* SKILLS */}
         <section id="skills" className="sec dark">
+          <Wave fill="#ff2a2a" />
           <div className="glow g1" /><div className="glow g2" />
           <Head badge="Technical Stack" title="My Skillset" sub="Technologies, frameworks and tools I use to build and ship reliable systems." />
           <div className="skills">
@@ -457,22 +461,13 @@ export default function App() {
               </div>
             ))}
           </div>
-          <Head badge="Soft Skills" title="How I work" sub="The habits that help me ship with a team." />
-          <div className="softs">
-            {SOFT.map(([ic, name, d], i) => (
-              <div key={name} className="soft rv rv-z" style={{ transitionDelay: `${(i % 4) * 90}ms` }}>
-                <span className="soft-ic" aria-hidden="true">{ic}</span>
-                <h4>{name}</h4>
-                <p>{d}</p>
-              </div>
-            ))}
-          </div>
         </section>
 
         <WhatIDo />
 
         {/* PROJECTS */}
         <section id="projects" className="sec dark grid">
+          <Wave fill="#fff" />
           <Head badge="Featured Projects" title="Work that speaks for itself" sub="Four full-stack and AI projects I built and deployed, each with a live demo." />
           <div className="projs">
             {PROJECTS.map((p, i) => {
@@ -508,7 +503,7 @@ export default function App() {
 
         {/* EXPERIENCE */}
         <section id="experience" className="sec red exp">
-          <Torn fill="#0a0a0a" />
+          <Wave fill="#0a0a0a" />
           <Head badge="Experience" title="Where I have worked" light />
           <div className="exps">
             {EXPERIENCE.map((x) => (
@@ -523,9 +518,9 @@ export default function App() {
         </section>
 
         {/* EDUCATION + CERTS */}
-        <section id="education" className="sec white grid">
-          <Torn fill="#ff2a2a" />
-          <Head badge="Education" title="Academic background" light />
+        <section id="education" className="sec dark grid">
+          <Wave fill="#ff2a2a" />
+          <Head badge="Education" title="Academic background" />
           <div className="edus">
             {EDUCATION.map((e) => (
               <div key={e.title} className="edu rv rv-l">
@@ -538,7 +533,7 @@ export default function App() {
           </div>
 
           <div id="certificates" className="certs-wrap">
-            <Head badge="Certificates" title="Learning and achievements" light />
+            <Head badge="Certificates" title="Learning and achievements" />
             <div className="certs">
               {CERTS.map(([ab, name, by, color]) => (
                 <div key={name} className={`cert rv c-${color}`}>
@@ -558,8 +553,24 @@ export default function App() {
           </div>
         </section>
 
+        {/* SOFT SKILLS */}
+        <section id="soft" className="sec white grid">
+          <Wave fill="#0a0a0a" />
+          <Head badge="Core Competencies" title="Professional Soft Skills" sub="Interpersonal strengths that help me ship with a team." light />
+          <div className="softs">
+            {SOFT.map(([ic, name, d], i) => (
+              <div key={name} className="soft rv rv-z" style={{ transitionDelay: `${(i % 4) * 90}ms` }}>
+                <span className="soft-ic" aria-hidden="true">{ic}</span>
+                <h4>{name}</h4>
+                <p>{d}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
         {/* CONTACT */}
         <section id="contact" className="sec dark">
+          <Wave fill="#fff" />
           <div className="glow g1" /><div className="glow g2" />
           <Head badge="Contact" title="Let's work together" sub="Open to Full Stack Engineer, AI Engineer and AWS DevOps roles. Send a message and I will reply soon." />
           <div className="contact">
@@ -573,13 +584,18 @@ export default function App() {
                 <li><span className="ci"><Icon name="leetcode" /></span><a href={LINKS.leetcode} target="_blank" rel="noopener noreferrer">LeetCode</a></li>
               </ul>
             </div>
-            <form className="cbox form rv rv-r" onSubmit={send}>
+            <form className="redcard rv rv-r" onSubmit={send}>
+              <h3>Reach Me</h3>
               <div className="two">
-                <label>Name<input required value={form.name} onChange={set('name')} placeholder="Your name" /></label>
-                <label>Email<input required type="email" value={form.email} onChange={set('email')} placeholder="you@example.com" /></label>
+                <label>Name *<input required value={form.name} onChange={set('name')} /></label>
+                <label>Email Address *<input required type="email" value={form.email} onChange={set('email')} /></label>
               </div>
-              <label>Message<textarea required rows="5" value={form.message} onChange={set('message')} placeholder="Tell me about the opportunity..." /></label>
-              <button type="submit" className="b solid full" disabled={status === 'sending'}>{status === 'sending' ? 'Sending...' : 'Send Message'}</button>
+              <label>Your Message *<textarea required rows="4" value={form.message} onChange={set('message')} /></label>
+              <label className="agree"><input type="checkbox" required /> I agree that my submitted information will be used to respond to my inquiry.</label>
+              <div className="send-row">
+                <p>Your message goes straight to my inbox. For urgent inquiries: <a href={`mailto:${LINKS.email}`}>{LINKS.email}</a></p>
+                <button type="submit" className="b outline" disabled={status === 'sending'}>{status === 'sending' ? 'Sending...' : 'Send Message →'}</button>
+              </div>
               {status === 'ok' && <p className="fmsg ok" role="status">Thanks! Your message was sent. I will reply soon.</p>}
               {status === 'err' && <p className="fmsg bad" role="alert">Could not send right now. Please email me directly at {LINKS.email}.</p>}
             </form>
