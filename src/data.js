@@ -45,7 +45,7 @@ export const COMPETENCIES = [
 ];
 
 export const STATS = [
-  ['4', 'Live projects'],
+  ['6', 'Live projects'],
   ['2', 'Internships'],
   ['250+', 'DSA problems solved'],
   ['8.1', 'CGPA'],
@@ -100,6 +100,24 @@ export const PROJECTS = [
     desc: 'Users sign in and track how their short links perform. Spring Security and JWT protect the endpoints, and Spring Data JPA with Hibernate over MySQL stores URL mappings and click tracking across 100+ links. REST APIs follow a Controller-Service-Repository design and were validated with Postman.',
     stack: ['Java', 'Spring Boot', 'Spring Security', 'JWT', 'Hibernate', 'MySQL', 'React', 'Vercel'],
     live: 'https://linklytics-pied.vercel.app',
+  },
+  {
+    slug: 'greennest',
+    color: 'green',
+    title: 'GreenNest Living',
+    kind: 'Guest house management application',
+    desc: 'Runs a shared guest house from one place. Residents report issues with a photo and follow them to a resolution, see bed availability, use the washing machine queue and check the kitchen cleaning schedule, including date-change requests. Admins approve new accounts, assign the weekly cleaning person, verify photo proof, forward issues to HR and edit the house location and caretaker details. Resident and admin logins are separate, and the theme follows light or dark mode.',
+    stack: ['React', 'React Router', 'REST API', 'Role-based access', 'Dark mode', 'Vercel'],
+    live: 'https://greennest-guesthouse-frontend.vercel.app',
+  },
+  {
+    slug: 'door-access',
+    color: 'cyan',
+    title: 'Door Access',
+    kind: 'Employee door locking access management',
+    desc: 'An admin console for RFID door locks. It holds the employee directory with each RFID card and door, and lets an admin allow or block access with a switch per row or for many employees at once, with a confirmation before blocking. The dashboard shows employee and access totals, and the log lists every card tap with who, which door, when and the result. Forms check duplicate employee IDs and RFID numbers while typing, and attendance records are left untouched.',
+    stack: ['React', 'REST API', 'RFID', 'Admin dashboard', 'Vercel'],
+    live: 'https://door-access-tau.vercel.app',
   },
 ];
 
@@ -174,3 +192,32 @@ export const SOFT = [
   ['🛡️', 'Security Mindset', 'Builds with JWT, role-based access and verified webhooks by default.'],
   ['⏱️', 'Time Management', 'Balances internships, projects and DSA practice on a steady routine.'],
 ];
+
+export const ROUTES = [
+  { id: 'home', path: '/', label: 'Home', title: '00 // Overview' },
+  { id: 'dossier', path: '/dossier', label: 'Dossier', title: '01 // Engineering Dossier' },
+  { id: 'projects', path: '/projects', label: 'Projects', title: '02 // Selected Systems' },
+  { id: 'stack', path: '/stack', label: 'Stack', title: '03 // Capabilities and Stack' },
+  { id: 'certs', path: '/certs', label: 'Certs', title: '04 // Credentials' },
+  { id: 'contact', path: '/contact', label: 'Contact', title: '05 // Contact and Dispatch' },
+];
+
+export const FOCUS = {
+  fullstack: {
+    label: 'FULL-STACK', badge: 'SPRING BOOT + REACT', headline: 'JAVA 21 • SPRING BOOT • REACT',
+    detail: 'Secure REST APIs with JWT and role-based access, React frontends, PostgreSQL and MySQL persistence.',
+    metric: '6 LIVE APPS', nodes: ['Java 21', 'Spring Boot', 'React', 'PostgreSQL'],
+  },
+  ai: {
+    label: 'AI SYSTEMS', badge: 'LLM FEATURES', headline: 'GROQ • GEMINI • AI TRIAGE',
+    detail: 'LLM features behind a server-side proxy: pull request review, request triage, assistants and email replies.',
+    metric: 'NITPICK + SERVICEPRO', nodes: ['Groq', 'Gemini', 'RabbitMQ', 'Redis'],
+  },
+  devops: {
+    label: 'AWS + DEVOPS', badge: 'CI/CD', headline: 'AWS • GITHUB ACTIONS • VERCEL',
+    detail: 'EC2 deployments with S3, VPC, IAM and RDS, and GitHub Actions pipelines. ServicePro API cold start fell from about 190 s to 18 s.',
+    metric: '190 s TO 18 s', nodes: ['EC2', 'S3', 'GitHub Actions', 'Render'],
+  },
+};
+
+export const TICKER = ['FULL-STACK', 'AI SYSTEMS', 'SPRING BOOT', 'REACT', 'AWS', 'CI/CD', 'POSTGRESQL', 'LLM'];
